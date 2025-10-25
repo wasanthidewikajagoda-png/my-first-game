@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>අංක අනුමාන කිරීමේ ක්‍රීඩාව</title>
+    <style>
+        /* CSS කොටස */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 350px;
+        }
+
+        h1 {
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        #guessInput {
+            padding: 10px;
+            border: 2px solid #ced4da;
+            border-radius: 6px;
+            width: 70%;
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        #submitBtn, #restartBtn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.1s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #submitBtn:hover {
+            background-color: #218838;
+        }
+        
+        #restartBtn {
+            background-color: #dc3545;
+            display: none; /* පටන් ගන්නකොට හංගනවා */
+        }
+
+        #restartBtn:hover {
+            background-color: #c82333;
+        }
+
+        .result-text {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 25px; /* Text නැති වෙලාවට space එක තියාගන්න */
+        }
+
+        .low { color: #ffc107; } /* කහ */
+        .high { color: #17a2b8; } /* නිල් */
+        .correct { 
+            color: white; 
+            background-color: #28a745;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .message-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🔢 අංක අනුමාන ක්‍රීඩාව</h1>
+        <p>1 සිට 10 දක්වා අංකයක් අනුමාන කරන්න.</p>
+        
+        <input type="number" id="guessInput" min="1" max="10" placeholder="ඔබේ අංකය..." autofocus>
+        
+        <div class="message-box">
+            <p id="remainingGuesses" style="font-weight: bold;">අවස්ථා: 3</p>
+            <div id="resultText" class="result-text"></div>
+        </div>
+        
+        <button id="submitBtn">අනුමාන කරන්න</button>
+        <button id="restartBtn">නැවත පටන් ගන්න</button>
+    </div>
+
+    <script>
+        // JavaScript කොටස
+        let randomNumber = generateRandomNumber();
+        let guessesLeft = 3;
+
+        const guessInput = document.getElementById('guessInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultText = document.getElementById('resultText');
+        const remainingGuessesText = document.getElementById('remainingGuesses');
+
+        // අහඹු අංකයක් (1-10) ජනනය කිරීමේ function එක
+        function generateRandomNumber() {
+            return Math.floor(Math.random() * 10) + 1;
+        }
+
+        // අනුමාන කිරීමේ function එක
+        function checkGuess() {
+            const userGuess = parseInt(guessInput.value);
+
+            // හිස් හෝ වලංගු නොවන අංක පරීක්ෂා කිරීම
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 10) {
+                resultText.textContent = '❌ වලංගු අංකයක් (1-10) ඇතුළත් කරන්න.';
+                resultText.className = 'result-text error';
+                return;
+            }
+
+            // අවස්ථා අඩු කිරීම
+            guessesLeft--;
+            remainingGuessesText.textContent = `අවස්ථා: ${guessesLeft}`;
+
+            if (userGuess === randomNumber) {
+                // නිවැරදි නම්
+                resultText.textContent = `🥳 සුභ පැතුම්! නිවැරදි අංකය ${randomNumber}!`;
+                resultText.className = 'result-text correct';
+                gameOver(true);
+            } else if (guessesLeft === 0) {
+                // අවස්ථා ඉවර නම්
+                resultText.textContent = `😭 අවස්ථා ඉවරයි. නිවැරදි අංකය ${randomNumber}.`;
+                resultText.className = 'result-text error';
+                gameOver(false);
+            } else {
+                // වැරදි නම්, ඉඟියක් දීම
+                let hint = userGuess < randomNumber ? 'වැඩිය අඩුයි' : 'වැඩිය වැඩියි';
+                let hintClass = userGuess < randomNumber ? 'low' : 'high';
+                resultText.textContent = `වෙරදයි. ${hint}. තවත් උත්සාහ කරන්න.`;
+                resultText.className = `result-text ${hintClass}`;
+            }
+            
+            // Input එක හිස් කර නැවත Focus කිරීම
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        // Game එක ඉවර කිරීමේ function එක
+        function gameOver(isWin) {
+            submitBtn.style.display = 'none';
+            guessInput.disabled = true;
+            restartBtn.style.display = 'block';
+        }
+
+        // Game එක නැවත පටන් ගැනීමේ function එක
+        function restartGame() {
+            randomNumber = generateRandomNumber();
+            guessesLeft = 3;
+            remainingGuessesText.textContent = `අවස්ථා: ${guessesLeft}`;
+            resultText.textContent = '';
+            resultText.className = 'result-text';
+            guessInput.value = '';
+            guessInput.disabled = false;
+            submitBtn.style.display = 'block';
+            restartBtn.style.display = 'none';
+            guessInput.focus();
+        }
+
+        // Events
+        submitBtn.addEventListener('click', checkGuess);
+        restartBtn.addEventListener('click', restartGame);
+        guessInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+        
+    </script>
+</body>
+</html>
